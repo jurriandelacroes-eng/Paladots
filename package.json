@@ -10,7 +10,8 @@
     "format": "oxfmt src/"
   },
   "dependencies": {
-    "vue": "beta"
+    "vue": "beta",
+    "vue-router": "^4.6.4"
   },
   "devDependencies": {
     "@vitejs/plugin-vue": "^6.0.4",

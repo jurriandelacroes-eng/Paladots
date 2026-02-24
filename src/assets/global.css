@@ -1,0 +1,125 @@
+﻿/* Global styles for all pages */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+/* Unified background for all pages */
+.food-page,
+.emotions-page,
+.people-page {
+    min-height: 100vh;
+    background: linear-gradient(135deg, #8B5CF6 0%, #C084FC 100%) !important;
+}
+
+/* Top bar - same for all pages */
+.top-bar {
+    padding: 20px;
+    display: flex;
+    justify-content: flex-end;
+}
+
+.profile {
+    color: white;
+    font-size: 1rem;
+    opacity: 0.9;
+    cursor: pointer;
+    padding: 8px 16px;
+    border-radius: 20px;
+    background: rgba(255, 255, 255, 0.1);
+    transition: background-color 0.3s;
+}
+
+.profile:hover {
+    background: rgba(255, 255, 255, 0.2);
+}
+
+/* Content area - same for all pages */
+.content {
+    padding: 0 20px;
+    max-width: 900px;
+    margin: 0 auto;
+    position: relative;
+    min-height: 500px;
+}
+
+/* Big ADD button - same for all pages */
+.add-main {
+    width: 100%;
+    padding: 20px;
+    background: rgba(255, 255, 255, 0.2);
+    border: 2px dashed rgba(255, 255, 255, 0.5);
+    border-radius: 16px;
+    color: white;
+    font-size: 1.5rem;
+    font-weight: bold;
+    cursor: pointer;
+    margin-bottom: 40px;
+    transition: all 0.3s;
+}
+
+.add-main:hover {
+    background: rgba(255, 255, 255, 0.3);
+    border-color: white;
+    transform: translateY(-2px);
+}
+
+/* Cards grid - same for all pages */
+.cards-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 25px;
+    justify-content: center;
+    margin-bottom: 100px;
+}
+
+/* Floating add button - same for all pages */
+.add-floating {
+    position: fixed;
+    bottom: 30px;
+    right: 30px;
+    width: 65px;
+    height: 65px;
+    border-radius: 50%;
+    background: white;
+    border: none;
+    font-size: 32px;
+    color: #8B5CF6;
+    cursor: pointer;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s;
+    z-index: 1000;
+}
+
+.add-floating:hover {
+    transform: scale(1.1) rotate(90deg);
+    background: #f0f0f0;
+}
+
+/* Responsive design */
+@media (max-width: 600px) {
+    .cards-grid {
+        gap: 15px;
+    }
+
+    .add-main {
+        padding: 15px;
+        font-size: 1.2rem;
+    }
+
+    .add-floating {
+        width: 55px;
+        height: 55px;
+        font-size: 28px;
+        bottom: 20px;
+        right: 20px;
+    }
+}
