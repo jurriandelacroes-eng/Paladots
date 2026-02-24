@@ -3,7 +3,7 @@ import Card from '../components/Card.vue'
 import Navigation from '../components/Navigation.vue'
 
 export default {
-    name: 'PeopleView',
+    name: 'PeopleView.',
     components: {
         Card,
         Navigation

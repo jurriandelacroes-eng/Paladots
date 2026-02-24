@@ -11,11 +11,11 @@
 
       <div class="cards-grid">
         <Card
-            v-for="(item, index) in emotionsItems"
-            :key="index"
-            :image="item.image"
-            :title="item.title"
-            @remove="removeItem(index)"
+            v-for="(item, index) in peopleItems"  
+        :key="index"
+        :image="item.image"
+        :title="item.title"
+        @remove="removeItem(index)"
         />
       </div>
 
@@ -24,4 +24,4 @@
   </div>
 </template>
 
-<script src="./EmotionsView.js"></script>
+<script src="./PeopleView.js"></script> 
