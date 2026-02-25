@@ -11,10 +11,10 @@
         <h1 class="page-title">SETTINGS</h1>
       </div>
 
-      <!-- Settings placeholder - your teammate will build this -->
+      <!-- Empty card for teammate to build on -->
       <div class="settings-container">
-        <div class="settings-card">
-          <p>Settings page - Your teammate will build this</p>
+        <div class="empty-card">
+          <!-- Your teammate will add settings here -->
         </div>
       </div>
     </div>
@@ -74,21 +74,28 @@
 .settings-container {
   display: flex;
   justify-content: center;
+  align-items: center;
+  min-height: 400px;
 }
 
-.settings-card {
-  background: white;
-  border-radius: 16px;
-  padding: 40px;
+.empty-card {
   width: 100%;
   max-width: 500px;
-  text-align: center;
+  height: 300px;
+  background: white;
+  border-radius: 16px;
   box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+  /* Empty - future content */
 }
 
-.settings-card p {
-  color: #666;
-  font-size: 1.2rem;
-  margin: 0;
+/* Responsive */
+@media (max-width: 600px) {
+  .page-title {
+    font-size: 2rem;
+  }
+  
+  .empty-card {
+    height: 250px;
+  }
 }
 </style>

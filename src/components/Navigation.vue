@@ -3,6 +3,18 @@
     <router-link to="/food" class="tab" :class="{ active: $route.path === '/food' }">FOOD</router-link>
     <router-link to="/emotions" class="tab" :class="{ active: $route.path === '/emotions' }">EMOTIONS</router-link>
     <router-link to="/people" class="tab" :class="{ active: $route.path === '/people' }">PEOPLE</router-link>
+    
+    <!-- Custom pages -->
+    <router-link 
+      v-for="page in customPages" 
+      :key="page.id"
+      :to="page.path" 
+      class="tab" 
+      :class="{ active: $route.path === page.path }"
+    >
+      {{ page.name }}
+    </router-link>
+    
     <button class="tab add-tab" @click="showAddModal = true">ADD</button>
   </div>
 
@@ -12,7 +24,7 @@
       <h2>Add New Page</h2>
       <div class="form-group">
         <label>Page Name:</label>
-        <input v-model="newPageName" type="text" placeholder="e.g., DRINKS">
+        <input v-model="newPageName" type="text" placeholder="e.g., DRINKS" @keyup.enter="createNewPage">
       </div>
       <div class="modal-actions">
         <button class="cancel-btn" @click="showAddModal = false">Cancel</button>
@@ -25,6 +37,7 @@
 <script setup>
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
+import { customPages, addCustomPage } from '../router/index.js'
 
 const router = useRouter()
 const showAddModal = ref(false)
@@ -32,9 +45,8 @@ const newPageName = ref('')
 
 const createNewPage = () => {
   if (newPageName.value.trim()) {
-    // For now, just navigate to food page
-    // Your teammate will implement actual page creation later
-    router.push('/food')
+    const path = addCustomPage(newPageName.value)
+    router.push(path)
     showAddModal.value = false
     newPageName.value = ''
   }
@@ -171,7 +183,6 @@ const createNewPage = () => {
   background: #7C3AED;
 }
 
-/* Responsive */
 @media (max-width: 600px) {
   .nav-section {
     gap: 15px;

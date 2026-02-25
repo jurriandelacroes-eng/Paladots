@@ -1,10 +1,8 @@
 ﻿<template>
-  <div class="card" @dblclick="startEditing">
+  <div class="card">
     <div class="card-image">
       <img :src="image" :alt="title">
-      <button v-if="isEditing" class="change-image-btn" @click.stop="changeImage">
-        Change Image
-      </button>
+      <!-- Removed the @click and overlay text -->
     </div>
     <div class="card-footer">
       <div v-if="!isEditing" class="card-title">{{ title }}</div>
@@ -16,41 +14,45 @@
         @blur="saveEdit"
         @click.stop
         type="text"
+        ref="titleInput"
         autofocus
       >
-      <button class="remove-btn" @click="$emit('remove')">✕</button>
+      <div class="card-actions">
+        <button class="edit-btn" @click.stop="startEditing">EDIT</button>
+        <button class="remove-btn" @click.stop="$emit('remove')">✕</button>
+      </div>
     </div>
   </div>
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { ref, nextTick } from 'vue'
 
 const props = defineProps({
   image: String,
   title: String
 })
 
-const emit = defineEmits(['remove', 'update', 'change-image'])
+const emit = defineEmits(['remove', 'update'])
 
 const isEditing = ref(false)
 const editableTitle = ref(props.title)
+const titleInput = ref(null)
 
 const startEditing = () => {
   isEditing.value = true
+  nextTick(() => {
+    if (titleInput.value) {
+      titleInput.value.focus()
+    }
+  })
 }
 
 const saveEdit = () => {
-  if (editableTitle.value.trim()) {
+  if (editableTitle.value.trim() && editableTitle.value !== props.title) {
     emit('update', { title: editableTitle.value })
-  } else {
-    editableTitle.value = props.title
   }
   isEditing.value = false
-}
-
-const changeImage = () => {
-  emit('change-image')
 }
 </script>
 
@@ -62,12 +64,12 @@ const changeImage = () => {
   border-radius: 16px;
   overflow: hidden;
   box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
-  cursor: pointer;
-  transition: transform 0.2s;
+  transition: transform 0.2s, box-shadow 0.2s;
 }
 
 .card:hover {
   transform: translateY(-5px);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
 }
 
 .card-image {
@@ -77,6 +79,7 @@ const changeImage = () => {
   align-items: center;
   justify-content: center;
   position: relative;
+  overflow: hidden;
 }
 
 .card-image img {
@@ -85,51 +88,65 @@ const changeImage = () => {
   object-fit: cover;
 }
 
-.change-image-btn {
-  position: absolute;
-  bottom: 5px;
-  left: 50%;
-  transform: translateX(-50%);
-  background: rgba(0, 0, 0, 0.7);
-  color: white;
-  border: none;
-  padding: 4px 8px;
-  border-radius: 4px;
-  font-size: 0.8rem;
-  cursor: pointer;
-  white-space: nowrap;
-}
-
-.change-image-btn:hover {
-  background: rgba(0, 0, 0, 0.9);
-}
-
 .card-footer {
   display: flex;
   justify-content: space-between;
   align-items: center;
   padding: 12px;
   background: white;
+  position: relative;
 }
 
 .card-title {
   font-weight: 500;
   color: #333;
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.9rem;
 }
 
 .edit-title-input {
   width: 70%;
-  padding: 4px;
-  border: 1px solid #8B5CF6;
+  padding: 4px 8px;
+  border: 2px solid #8B5CF6;
   border-radius: 4px;
   font-size: 0.9rem;
+  outline: none;
+}
+
+.edit-title-input:focus {
+  border-color: #7C3AED;
+}
+
+.card-actions {
+  display: flex;
+  gap: 5px;
+}
+
+.edit-btn {
+  padding: 4px 8px;
+  background: #504c4c;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 0.7rem;
+  font-weight: bold;
+  letter-spacing: 0.5px;
+  transition: background-color 0.2s;
+}
+
+.edit-btn:hover {
+  background: #504c4c;
 }
 
 .remove-btn {
   width: 24px;
   height: 24px;
   border-radius: 50%;
-  background: #ff4444;
+  background: #504c4c;
   color: white;
   border: none;
   cursor: pointer;
@@ -140,6 +157,22 @@ const changeImage = () => {
 }
 
 .remove-btn:hover {
-  background: #cc0000;
+  background: #504c4c;
+}
+
+/* Responsive */
+@media (max-width: 600px) {
+  .card {
+    width: 140px;
+  }
+  
+  .card-image {
+    height: 110px;
+  }
+  
+  .edit-btn {
+    padding: 3px 6px;
+    font-size: 0.65rem;
+  }
 }
 </style>
