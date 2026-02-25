@@ -1,33 +1,56 @@
 ﻿<template>
   <div class="food-page">
-    <!-- Top bar with profile -->
+    <!-- Top bar with settings ONLY -->
     <div class="top-bar">
-      <div class="profile">profile</div>
+      <router-link to="/settings" class="settings-btn">⚙️ settings</router-link>
     </div>
 
-    <!-- Navigation Tabs (UPDATED) -->
+    <!-- Navigation Component (handles all tabs including dynamic pages) -->
     <Navigation />
 
     <!-- Main Content -->
     <div class="content">
-      <!-- Big ADD button -->
-      <button class="add-main" @click="addItem">
-        +ADD
-      </button>
+      <!-- Page title -->
+      <div class="page-header">
+        <h1 class="page-title">FOOD</h1>
+      </div>
 
       <!-- Cards Grid -->
       <div class="cards-grid">
         <Card
-            v-for="(item, index) in foodItems"
-            :key="index"
-            :image="item.image"
-            :title="item.title"
-            @remove="removeItem(index)"
+          v-for="(item, index) in foodItems"
+          :key="item.id"
+          :title="item.title"
+          :image="item.image"
+          @remove="removeItem(index)"
         />
+        <!-- ADD card button -->
+        <div class="card add-card" @click="showAddCardModal = true">
+          <div class="add-card-content">
+            <span class="plus">+</span>
+            <span>ADD</span>
+          </div>
+        </div>
       </div>
+    </div>
 
-      <!-- Floating add button -->
-      <button class="add-floating" @click="addItem">+</button>
+    <!-- Add Card Modal -->
+    <div v-if="showAddCardModal" class="modal-overlay" @click.self="showAddCardModal = false">
+      <div class="modal-content">
+        <h2>Add New Card</h2>
+        <div class="form-group">
+          <label>Card Name:</label>
+          <input v-model="newCard.name" type="text" placeholder="e.g., Pizza">
+        </div>
+        <div class="form-group">
+          <label>Image URL (optional):</label>
+          <input v-model="newCard.image" type="text" placeholder="https://...">
+        </div>
+        <div class="modal-actions">
+          <button class="cancel-btn" @click="showAddCardModal = false">Cancel</button>
+          <button class="add-btn" @click="addCard">ADD</button>
+        </div>
+      </div>
     </div>
   </div>
 </template>
@@ -35,22 +58,47 @@
 <script setup>
 import { ref } from 'vue'
 import Card from '../components/Card.vue'
-import Navigation from '../components/Navigation.vue'  // ADD THIS
+import Navigation from '../components/Navigation.vue'
 
-// Rest of your code...
+// Food items data
 const foodItems = ref([
-  { title: 'Pizza', image: 'https://via.placeholder.com/150/FF0000/FFFFFF?text=Pizza' },
-  { title: 'Apple', image: 'https://via.placeholder.com/150/00FF00/FFFFFF?text=Apple' },
-  { title: 'Burger', image: 'https://via.placeholder.com/150/0000FF/FFFFFF?text=Burger' }
+  { 
+    id: 1,
+    title: 'Pizza', 
+    image: ''
+  },
+  { 
+    id: 2,
+    title: 'Apple', 
+    image: ''
+  }
 ])
 
-const addItem = () => {
-  foodItems.value.push({
-    title: `Food ${foodItems.value.length + 1}`,
-    image: 'https://via.placeholder.com/150/CCCCCC/FFFFFF?text=New'
-  })
+// Modal state
+const showAddCardModal = ref(false)
+
+// New card form
+const newCard = ref({
+  name: '',
+  image: ''
+})
+
+// Add new card
+const addCard = () => {
+  if (newCard.value.name.trim()) {
+    foodItems.value.push({
+      id: foodItems.value.length + 1,
+      title: newCard.value.name,
+      image: newCard.value.image || ''
+    })
+    
+    // Reset form
+    newCard.value = { name: '', image: '' }
+    showAddCardModal.value = false
+  }
 }
 
+// Remove card
 const removeItem = (index) => {
   if (foodItems.value.length > 1) {
     foodItems.value.splice(index, 1)
@@ -58,3 +106,4 @@ const removeItem = (index) => {
 }
 </script>
 
+<style scoped src="./FoodView.css"></style>
