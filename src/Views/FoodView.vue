@@ -24,7 +24,6 @@
           :image="item.image"
           @remove="removeItem(index)"
           @update="(updates) => updateCard(index, updates)"
-          @change-image="(newImage) => changeCardImage(index, newImage)"
         />
         <!-- ADD card button -->
         <div class="card add-card" @click="showAddCardModal = true">
@@ -42,12 +41,12 @@
         <h2>Add New Card to {{ pageTitle }}</h2>
         <div class="form-group">
           <label>Card Name:</label>
-          <input v-model="newCard.name" type="text" placeholder="e.g., Pizza" @keyup.enter="addCard">
+          <input v-model="newCard.name" type="text" placeholder="e.g., Burger" @keyup.enter="addCard">
         </div>
         <div class="form-group">
-          <label>Image Path (from /images/food/):</label>
-          <input v-model="newCard.image" type="text" placeholder="e.g., pizza.jpg" @keyup.enter="addCard">
-          <small style="color: #666; display: block; margin-top: 5px;">Put images in public/images/food/ folder</small>
+          <label>Image URL (optional):</label>
+          <input v-model="newCard.image" type="text" placeholder="https://... or leave empty" @keyup.enter="addCard">
+          <small style="color: #666; display: block; margin-top: 5px;">Use any image URL from the internet</small>
         </div>
         <div class="modal-actions">
           <button class="cancel-btn" @click="showAddCardModal = false">Cancel</button>
@@ -94,17 +93,22 @@ const storageKey = computed(() => {
   return props.isCustomPage ? `custom_${props.pageId}` : 'food_page'
 })
 
-// Default cards with pizza image
+// Default cards with reliable Pexels food images in correct order
 const defaultCards = [
   { 
     id: 1,
-    title: 'Pizza', 
-    image: '/images/food/pizza.jpg'  // ← Your pizza image will show here
+    title: 'Apple', 
+    image: 'https://images.pexels.com/photos/102104/pexels-photo-102104.jpeg?w=150&h=150&fit=crop'
   },
   { 
     id: 2,
-    title: 'Apple', 
-    image: ''  // No image yet
+    title: 'Pizza', 
+    image: 'https://images.pexels.com/photos/315755/pexels-photo-315755.jpeg?w=150&h=150&fit=crop'
+  },
+  { 
+    id: 3,
+    title: 'Burger', 
+    image: 'https://images.pexels.com/photos/1639557/pexels-photo-1639557.jpeg?w=150&h=150&fit=crop'
   }
 ]
 
@@ -112,7 +116,13 @@ const defaultCards = [
 const loadCards = () => {
   const saved = localStorage.getItem(storageKey.value)
   if (saved) {
-    return JSON.parse(saved)
+    // Check if this is old corrupted data
+    const parsed = JSON.parse(saved)
+    // If it has only 2 items or has duplicate ids, use defaults
+    if (parsed.length < 3 || parsed[0].id === parsed[1].id) {
+      return defaultCards
+    }
+    return parsed
   }
   return defaultCards
 }
@@ -137,16 +147,10 @@ const newCard = ref({
 // Add new card
 const addCard = () => {
   if (newCard.value.name.trim()) {
-    // Format image path - add /images/food/ prefix if just filename
-    let imagePath = newCard.value.image
-    if (imagePath && !imagePath.startsWith('/') && !imagePath.startsWith('http')) {
-      imagePath = `/images/food/${imagePath}`
-    }
-    
     pageItems.value.push({
       id: pageItems.value.length + 1,
       title: newCard.value.name,
-      image: imagePath || ''
+      image: newCard.value.image || 'https://images.pexels.com/photos/1640777/pexels-photo-1640777.jpeg?w=150&h=150&fit=crop'
     })
     
     // Reset form
@@ -169,18 +173,6 @@ const updateCard = (index, updates) => {
       ...pageItems.value[index],
       ...updates
     }
-  }
-}
-
-// Change card image
-const changeCardImage = (index, newImage) => {
-  if (pageItems.value[index]) {
-    // Format image path
-    let imagePath = newImage
-    if (imagePath && !imagePath.startsWith('/') && !imagePath.startsWith('http')) {
-      imagePath = `/images/food/${imagePath}`
-    }
-    pageItems.value[index].image = imagePath
   }
 }
 </script>

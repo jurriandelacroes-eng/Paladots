@@ -10,7 +10,7 @@
 
     <!-- Main Content -->
     <div class="content">
-      <!-- Page title (dynamic for custom pages) -->
+      <!-- Page title -->
       <div class="page-header">
         <h1 class="page-title">{{ pageTitle }}</h1>
       </div>
@@ -24,7 +24,6 @@
           :image="item.image"
           @remove="removeItem(index)"
           @update="(updates) => updateCard(index, updates)"
-          @change-image="(newImage) => changeCardImage(index, newImage)"
         />
         <!-- ADD card button -->
         <div class="card add-card" @click="showAddCardModal = true">
@@ -46,7 +45,8 @@
         </div>
         <div class="form-group">
           <label>Image URL (optional):</label>
-          <input v-model="newCard.image" type="text" placeholder="https://...">
+          <input v-model="newCard.image" type="text" placeholder="https://... or leave empty" @keyup.enter="addCard">
+          <small style="color: #666; display: block; margin-top: 5px;">Use any image URL from the internet</small>
         </div>
         <div class="modal-actions">
           <button class="cancel-btn" @click="showAddCardModal = false">Cancel</button>
@@ -58,7 +58,7 @@
 </template>
 
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, computed, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import Card from '../components/Card.vue'
 import Navigation from '../components/Navigation.vue'
@@ -81,7 +81,7 @@ const props = defineProps({
   }
 })
 
-// Determine page title
+// Determine page title and storage key
 const pageTitle = computed(() => {
   if (props.isCustomPage) {
     return props.customPageName
@@ -89,24 +89,45 @@ const pageTitle = computed(() => {
   return 'PEOPLE'
 })
 
-// Store cards for this page
-const pageItems = ref([
+const storageKey = computed(() => {
+  return props.isCustomPage ? `custom_${props.pageId}` : 'people_page'
+})
+
+// Default cards with original Unsplash people images
+const defaultCards = [
   { 
     id: 1,
-    title: props.isCustomPage ? 'Person 1' : 'Mom', 
-    image: ''
+    title: 'Mom', 
+    image: 'https://images.unsplash.com/photo-1544717302-de2939b7ef71?w=150&h=150&fit=crop'
   },
   { 
     id: 2,
-    title: props.isCustomPage ? 'Person 2' : 'Dad', 
-    image: ''
+    title: 'Dad', 
+    image: 'https://images.unsplash.com/photo-1547425260-76bcadfb4f2c?w=150&h=150&fit=crop'
   },
   { 
     id: 3,
-    title: props.isCustomPage ? 'Person 3' : 'Sister', 
-    image: ''
+    title: 'Sister', 
+    image: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=150&h=150&fit=crop'
   }
-])
+]
+
+// Load cards from localStorage or use defaults
+const loadCards = () => {
+  const saved = localStorage.getItem(storageKey.value)
+  if (saved) {
+    return JSON.parse(saved)
+  }
+  return defaultCards
+}
+
+// Initialize cards
+const pageItems = ref(loadCards())
+
+// Save cards whenever they change
+watch(pageItems, (newCards) => {
+  localStorage.setItem(storageKey.value, JSON.stringify(newCards))
+}, { deep: true })
 
 // Modal state
 const showAddCardModal = ref(false)
@@ -123,7 +144,7 @@ const addCard = () => {
     pageItems.value.push({
       id: pageItems.value.length + 1,
       title: newCard.value.name,
-      image: newCard.value.image || ''
+      image: newCard.value.image || 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=150&h=150&fit=crop'
     })
     
     // Reset form
@@ -146,13 +167,6 @@ const updateCard = (index, updates) => {
       ...pageItems.value[index],
       ...updates
     }
-  }
-}
-
-// Change card image
-const changeCardImage = (index, newImage) => {
-  if (pageItems.value[index]) {
-    pageItems.value[index].image = newImage
   }
 }
 </script>
